@@ -1,0 +1,48 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: enrich-svc-smoke-test
+spec:
+  metrics:
+  - name: smoke-test
+    failureLimit: 0
+    provider:
+      job:
+        metadata:
+          generateName: enrich-svc-smoke-
+        spec:
+          backoffLimit: 0
+          template:
+            spec:
+              restartPolicy: Never
+              containers:
+              - name: smoke-test
+                image: curlimages/curl:latest
+                imagePullPolicy: Always
+                command: ["/bin/sh", "-c"]
+                args:
+                - |
+                  set -e
+                  BASE="http://enrich-svc-preview:9091"
+
+                  check() {
+                    ENDPOINT="$1"
+                    EXPECTED_NUM="$2"
+                    RESULT=$(curl -sf \
+                      -X POST \
+                      -H "Content-Type: application/json" \
+                      -d '{"a":4,"b":5}' \
+                      "${BASE}/${ENDPOINT}" | tr -d ' \n\r\t')
+                    EXPECTED="{\"result\":${EXPECTED_NUM}}"
+                    if [ "$RESULT" != "$EXPECTED" ]; then
+                      echo "FAIL ${ENDPOINT}: got ${RESULT}, want ${EXPECTED}"
+                      exit 1
+                    fi
+                    echo "PASS ${ENDPOINT}: ${RESULT}"
+                  }
+
+                  check add 13
+                  check subtract 3
+                  check multiply 24
+                  check divide 4
+                  echo "All smoke tests passed"

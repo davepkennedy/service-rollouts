@@ -1,0 +1,14 @@
+services:
+  data-svc:
+    build: ./data-svc
+    ports:
+      - "9090:9090"
+
+  enrich-svc:
+    build: ./enrich-svc
+    ports:
+      - "9091:9091"
+    environment:
+      - DATA_SVC_URL=http://data-svc:9090
+    depends_on:
+      - data-svc

@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: enrich-svc-preview
+spec:
+  type: ClusterIP
+  selector:
+    app: enrich-svc
+  ports:
+  - port: 9091
+    targetPort: 9091
+    protocol: TCP
