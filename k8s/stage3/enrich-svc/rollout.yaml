@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
       - name: enrich-svc
-        image: localhost/enrich-svc:latest
+        image: localhost/enrich-svc:2.0
         imagePullPolicy: Never
         ports:
         - containerPort: 9091
