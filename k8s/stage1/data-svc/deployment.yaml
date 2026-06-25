@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
       - name: data-svc
-        image: data-svc:latest
+        image: localhost/data-svc:latest
         imagePullPolicy: Never
         ports:
         - containerPort: 9090
